@@ -154,9 +154,28 @@ function draw(){
 }
 function drawer(m){mode=m;draw();$('#drawer').classList.add('on');$('#shade').classList.add('on');$('#drawer').setAttribute('aria-hidden','false')}
 function closeD(){$('#drawer').classList.remove('on');$('#shade').classList.remove('on');$('#drawer').setAttribute('aria-hidden','true')}
-function dlg(html){const d=$('#dlg');$('#dm').innerHTML=html;if(!d.open)d.showModal();icons()}
+function dlg(html){const d=$('#dlg');d.classList.remove('quick-dialog');$('#dm').innerHTML=html;if(!d.open)d.showModal();icons()}
 function wishT(id){const i=wish.indexOf(id);i<0?wish.push(id):wish.splice(i,1);sv();count();document.querySelectorAll(`.heart[data-id="${id}"]`).forEach(h=>{h.classList.toggle('on',i<0);h.setAttribute('aria-pressed',String(i<0));h.classList.add('pop');setTimeout(()=>h.classList.remove('pop'),400)});if($('#drawer').classList.contains('on')&&mode==='wl')draw()}
-function view(id){const p=find(id), info=HAMPER_INFO[id];dlg(`<div style="display:grid;gap:14px;text-align:center"><div style="background:${p.bg};border-radius:20px;padding:14px"><img class="${imageClass(p)}" src="${pic(p)}" alt="${p.name}" style="max-height:340px;margin:auto"></div><div><h3>${p.name}</h3><p>${p.price?fmt(p.price):'Price to be confirmed'} · ${p.type}${p.color?' · '+p.color:''}</p><p class="sub" style="margin:8px 0">${p.desc||info.copy}</p><p class="product-terms">Prepaid UPI only. Scoopheaven confirms delivery charges and availability before you pay.</p><a class="product-page-link" href="${productPath(p)}">Open product page ↗</a>${info?`<h4>Shown in the photo</h4><p>${info.items}</p><p class="note">Exact contents may vary.</p><button class="btn line" data-a="photo" data-id="${info.photo}">View 4K photo</button>`:''}${p.items?`<p><b>${p.items}</b></p><p class="note">Preferences guide the mystery selection and do not guarantee specific items.</p>`:''}</div>${p.price?`<div><button class="btn dark" data-a="addc" data-id="${p.id}">Add to bag</button>${p.items?` <button class="btn line" data-a="custom" data-id="${p.id}">Choose preferences</button>`:''}</div>`:''}</div>`)}
+function view(id){
+ const p=find(id);if(!p)return;
+ const info=HAMPER_INFO[id];
+ dlg(`<div class="quick-view">
+   <div class="quick-body">
+     <div class="quick-image" style="background:${p.bg}"><img class="${imageClass(p)}" src="${pic(p)}" alt="${p.name}"></div>
+     <div class="quick-copy"><p class="detail-category">${p.type}${p.color?' · '+p.color:''}</p>
+       <h3>${p.name}</h3><p class="quick-price">${p.price?fmt(p.price):'Price to be confirmed'}</p>
+       <p>${p.desc||info?.copy||''}</p>
+       ${info?`<h4>Shown in the photo</h4><p>${info.items}</p><p class="note">Exact contents may vary.</p><button class="btn line" data-a="photo" data-id="${info.photo}">View 4K photo</button>`:''}
+       ${p.items?`<p><b>${p.items}</b></p><p class="note">Preferences guide the selection. Exact items are a surprise.</p>`:''}
+       <p class="product-terms">Prepaid UPI only. Delivery charges and availability are confirmed before payment.</p>
+       <a class="product-page-link" href="${productPath(p)}">Open product page ↗</a>
+     </div>
+   </div>
+   <div class="quick-actions">${p.price?`<button class="btn dark" data-a="addc" data-id="${p.id}">Add to bag</button>
+     ${p.items?`<button class="btn line" data-a="custom" data-id="${p.id}">Choose preferences</button>`:''}`:''}</div>
+ </div>`);
+ $('#dlg').classList.add('quick-dialog');
+}
 
 /* customizer */
 const C={step:0,size:'trial',color:'',pref:new Set(),occ:'',msg:''};
