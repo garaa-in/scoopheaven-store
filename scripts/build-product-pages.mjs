@@ -11,7 +11,22 @@ const origin = 'https://scoopheaven-store.onrender.com';
 const money = price => '₹'+price.toLocaleString('en-IN');
 const slug = product => product.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'');
 const path = product => '/products/'+slug(product)+'/';
-const allUrls = [origin+'/'];
+const collections = [
+  {
+    slug:'mystery-scoops', type:'Mystery Scoop', title:'Mystery Scoop Boxes from ₹249',
+    description:'Compare four Mystery Scoop box sizes and personalise your surprise with colour and item preferences.',
+    intro:'Choose a Trial, Small, Large or Mega Scoop. Browse the Scoop Menu for ideas, from scrunchies and phone charms to stationery and everyday essentials. Pick a favourite colour and the items you would enjoy, or leave the choices as a surprise.',
+    help:'If you’re trying a Mystery Scoop for the first time, Trial Scoop is the smallest size. Small, Large and Mega Scoops include extra surprises as listed on each product page. Your choices guide the selection, and the exact mix varies.',
+  },
+  {
+    slug:'gift-hampers', type:'Gift Hamper', title:'Gift Hampers Under ₹500',
+    description:'Browse six pastel gift hampers under ₹500, including Pearl Edition, Matcha Bliss and Strawberry Crush. See product photos, prices and pictured contents.',
+    intro:'Browse colour-themed gift boxes for birthdays, thank-you gifts and little surprises. See the product photos for accessories such as scrunchies, clips and beaded bracelets. The listed prices cover the boxes. Scoopheaven confirms delivery charges separately.',
+    help:'Choose Pearl Edition for a white-and-pink palette, Sunshine Scoop for yellow, or Matcha Bliss for sage green. If you prefer a surprise with a gift note and item preferences, explore the Mystery Scoops.',
+  },
+];
+const collectionPath = collection => '/collections/'+collection.slug+'/';
+const allUrls = [origin+'/', ...collections.map(collection=>origin+collectionPath(collection))];
 
 for(const product of products){
   const hamper = details[product.id];
@@ -19,14 +34,23 @@ for(const product of products){
   const image = '/'+images[product.img];
   const url = origin+path(product);
   const category = hamper ? 'Gift Hampers' : 'Mystery Scoops';
+  const collection = collections.find(candidate=>candidate.type===product.type);
   const anchor = hamper ? 'hampers' : 'mystery';
-  const schema = {
+  const productSchema = {
     '@context':'https://schema.org','@type':'Product',
     name:product.name, description, image:origin+image, sku:product.id,
     brand:{'@type':'Brand',name:'Scoopheaven'},
     offers:{'@type':'Offer',url,priceCurrency:'INR',price:product.price},
   };
-  const folder = new URL('products/'+slug(product)+'/',publicDir);
+  const schema = {'@context':'https://schema.org','@graph':[productSchema,{
+    '@type':'BreadcrumbList',itemListElement:[
+      {'@type':'ListItem',position:1,name:'Home',item:origin+'/'},
+      {'@type':'ListItem',position:2,name:category,item:origin+collectionPath(collection)},
+      {'@type':'ListItem',position:3,name:product.name,item:url},
+    ],
+  }]};
+  delete productSchema['@context'];
+  const folder = new URL('products/' +slug(product)+'/',publicDir);
   await mkdir(folder,{recursive:true});
   await writeFile(new URL('index.html',folder),`<!doctype html>
 <html lang="en"><head>
@@ -41,7 +65,7 @@ for(const product of products){
 </head><body>
 <header class="detail-header wrap"><a class="logo" href="/"><img src="/images/logo.webp" alt=""><span>Scoopheaven</span></a><a class="btn line" href="/#shop">Shop all</a></header>
 <main class="detail-page wrap">
-  <p class="detail-crumb"><a href="/">Home</a> › <a href="/#${anchor}">${category}</a> › ${safe(product.name)}</p>
+  <p class="detail-crumb"><a href="/">Home</a> › <a href="${collectionPath(collection)}">${category}</a> › ${safe(product.name)}</p>
   <article class="detail-layout glass">
     <div class="detail-image" style="background:${product.bg}"><img src="${image}" alt="${safe(product.name)} gift box"></div>
     <div class="detail-copy"><p class="detail-category">${category}${product.color?' · '+safe(product.color):''}</p>
@@ -58,7 +82,42 @@ for(const product of products){
 `,'utf8');
   allUrls.push(url);
 }
+for(const collection of collections){
+  const url = origin+collectionPath(collection);
+  const listing = products.filter(product=>product.type===collection.type);
+  const other = collections.find(candidate=>candidate!==collection);
+  const folder = new URL(collectionPath(collection).slice(1),publicDir);
+  await mkdir(folder,{recursive:true});
+  const schema = {'@context':'https://schema.org','@type':'CollectionPage',name:collection.title,url,
+    description:collection.description,mainEntity:{'@type':'ItemList',itemListElement:listing.map((product,index)=>({
+      '@type':'ListItem',position:index+1,url:origin+path(product),name:product.name,
+    }))}};
+  await writeFile(new URL('index.html',folder),`<!doctype html>
+<html lang="en-IN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${safe(collection.title)} | Scoopheaven</title>
+<meta name="description" content="${safe(collection.description)}">
+<link rel="canonical" href="${url}">
+<meta property="og:type" content="website"><meta property="og:title" content="${safe(collection.title)} | Scoopheaven">
+<meta property="og:description" content="${safe(collection.description)}"><meta property="og:image" content="${origin}/images/scoopheaven-share-v2.jpg">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">${JSON.stringify(schema).replace(/</g,'\\u003c')}</script>
+</head><body>
+<header class="detail-header wrap"><a class="logo" href="/"><img src="/images/logo.webp" alt=""><span>Scoopheaven</span></a><a class="btn line" href="/#shop">Shop all</a></header>
+<main class="wrap collection-page">
+  <p class="detail-crumb"><a href="/">Home</a> › ${safe(collection.title)}</p>
+  <h1>${safe(collection.title)}</h1><p class="collection-intro">${safe(collection.intro)}</p>
+  <ul class="collection-products">${listing.map(product=>`<li class="glass"><a href="${path(product)}">
+    <img src="/${images[product.img]}" alt="${safe(product.name)} gift box" loading="lazy">
+    <span><strong>${safe(product.name)}</strong><b>${money(product.price)}</b></span>
+    <small>${safe(product.items||details[product.id].copy)}</small></a></li>`).join('')}</ul>
+  <section class="collection-help"><h2>How to choose a box</h2><p>${safe(collection.help)}</p>
+  <p><a href="${collectionPath(other)}">${safe(other.title)} →</a> · <a href="/#menu">View the Scoop Menu</a></p></section>
+</main><footer><p class="copy"><a href="/#faq">Order help</a> · <a href="/#contact">Contact Scoopheaven</a></p></footer>
+</body></html>
+`,'utf8');
+}
 await writeFile(new URL('sitemap.xml',publicDir),
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+allUrls.map(url=>'  <url><loc>'+url+'</loc></url>').join('\n')+'\n</urlset>\n');
 await writeFile(new URL('robots.txt',publicDir),'User-agent: *\nAllow: /\nSitemap: '+origin+'/sitemap.xml\n');
-console.log('Generated '+products.length+' product pages and the sitemap.');
+console.log('Generated '+products.length+' product pages, 2 collections, and the sitemap.');
