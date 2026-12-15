@@ -48,7 +48,7 @@ for(const product of products){
       <h1>${safe(product.name)}</h1><p class="detail-price">${money(product.price)}</p>
       <p>${safe(description)}</p>
       ${hamper?`<h2>Shown in the photo</h2><p>${safe(hamper.items)}</p>`:`<h2>What’s inside</h2><p>${safe(product.items)}. Choose your favourites to guide the selection.</p>`}
-      <p class="product-terms">Exact contents may vary. Scoopheaven confirms delivery charges and availability before payment.</p>
+      <p class="product-terms">Exact contents may vary. Prepaid UPI only. Scoopheaven confirms delivery charges and availability before you pay.</p>
       <div class="detail-actions"><a class="btn dark" href="/?product=${product.id}#${anchor}">Choose this box ↗</a>${hamper?`<a class="btn line" href="/${photos[hamper.photo]}" target="_blank" rel="noopener">View 4K photo</a>`:''}</div>
     </div>
   </article>

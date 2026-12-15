@@ -238,3 +238,8 @@ i[data-lucide=x]::before{content:"×"}
 .detail-related ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .detail-related a{display:flex;justify-content:space-between;gap:6px;padding:12px 14px;border:1px solid #e7d5ea;border-radius:14px;background:#fff}
 @media(max-width:730px){.detail-layout,.detail-related ul{grid-template-columns:1fr}.detail-image{min-height:0}.detail-image img{max-height:420px}}
+
+.upi-payment{padding:16px;margin:14px 0;border:1px solid #e5d4ed;border-radius:16px;background:#fff}
+.upi-payment>img{display:block;width:min(100%,280px);height:auto;margin:12px auto}
+.upi-payment-actions{display:flex;flex-wrap:wrap;gap:7px}
+.upi-payment p{margin:8px 0}

@@ -21,7 +21,7 @@ const HP=[
  {id:'prl',name:'Pearl Edition',color:'White & Pink',price:249,img:'pearl-edition',bg:'#FDF3F6'}];
 const ALL=[...SC.map(p=>({...p,type:'Mystery Scoop',color:''})),...HP.map(p=>({...p,type:'Gift Hamper'}))];
 const MENU={'Hair & Accessories':['Scrunchie','Claw Clip','Hair Clip','Bracelet','Necklace','Phone Charms','Keychain','Bag Charm'],'Stationery':['Mini Diary','Diary','Pen','Highlighter','Stickers','Sticky Notes','Eraser'],'Cute Essentials':['Mini Bag','Coin Purse','Mini Purse','Paper Soap','Wet Wipes','Tumbler','Sleep Mask','Hot Water Bag','Foldable Fan']};
-const FAQ=[['What is a Mystery Scoop?','A surprise box of handpicked cute essentials. You choose the size and your preferences guide the selection; exact items stay a surprise.'],['Can I choose my favourite colour?','Yes, you can pick a colour preference in Build Your Happiness. Preferences guide the curation and do not guarantee specific items.'],['Can I select specific products?','Mystery Scoops are curated by us. Hampers are shown with the contents in the photos.'],['Can I send a scoop as a gift?','You can add a personalised gift message at customization and checkout.'],['How long does delivery take?','Share your PIN code with Scoopheaven. We’ll confirm delivery availability, the charge, and the estimated arrival before you pay.'],['What is your return and exchange policy?','Contact Scoopheaven on WhatsApp for help with a return, exchange, or damaged order. Include your tracking ID if you have one.']];
+const FAQ=[['What is a Mystery Scoop?','A surprise box of handpicked cute essentials. You choose the size and your preferences guide the selection; exact items stay a surprise.'],['Can I choose my favourite colour?','Yes, you can pick a colour preference in Build Your Happiness. Preferences guide the curation and do not guarantee specific items.'],['Can I select specific products?','Mystery Scoops are curated by us. Hampers are shown with the contents in the photos.'],['Can I send a scoop as a gift?','You can add a personalised gift message at customization and checkout.'],['How do I pay?','Scoopheaven accepts prepaid UPI only. Once we confirm your order and delivery fee, pay the exact total using the QR in Track Order or the QR we share in your WhatsApp conversation. Cash on delivery is unavailable.'],['How long does delivery take?','Share your PIN code with Scoopheaven. We’ll confirm delivery availability, the charge, and the estimated arrival before you pay.'],['What is your return and exchange policy?','Contact Scoopheaven on WhatsApp for help with a return, exchange, or damaged order. Include your tracking ID if you have one.']];
 const pic = p => IMAGES[p.img];
 const imageClass = p => p.img.startsWith('box-') ? 'cutout' : '';
 const safe = value => String(value).replace(/[&<>"']/g, character =>
@@ -133,7 +133,7 @@ function whatsappOrderLink(lines){
     'Hi Scoopheaven! I’d like to order:',
     '', ...items, '',
     'Items subtotal: '+fmt(subtotal),
-    'Please confirm availability, delivery charges, and payment details. Thank you!',
+    'Please confirm stock and delivery charges before I pay by UPI. I understand cash on delivery is unavailable. Thank you!',
   ].join('\n');
   return 'https://wa.me/'+ORDER_WHATSAPP+'?text='+encodeURIComponent(message);
 }
@@ -143,7 +143,7 @@ function draw(){
   if(!cart.length){d.innerHTML=`<div class="empty">${bunny()}<p style="margin-top:10px">Your bag is waiting for a little happiness.</p></div>`;f.innerHTML='';return}
   d.innerHTML=cart.map((i,n)=>`<div class="it"><img class="${imageClass(i)}" src="${pic(i)}" alt=""><div><b>${i.name}</b><small>${safe(i.prefs||'')}</small><div class="q"><button data-a="dec" data-id="${n}" aria-label="Decrease">−</button>${i.qty}<button data-a="inc" data-id="${n}" aria-label="Increase">+</button></div></div><div style="text-align:right">${fmt(i.price*i.qty)}<br><button data-a="rm" data-id="${n}" style="font-size:12px;text-decoration:underline">Remove</button></div></div>`).join('');
   const whatsapp = whatsappOrderLink(cart);
-  f.innerHTML=`<div class="line2"><span>Subtotal</span><b>${fmt(sub())}</b></div><div class="line2"><small>Shipping</small><small>Confirmed after your request</small></div><div class="bag-order-actions">${whatsapp?`<a class="btn dark whatsapp-order" href="${whatsapp}" target="_blank" rel="noopener noreferrer">Order on WhatsApp ↗</a>`:''}
+  f.innerHTML=`<div class="line2"><span>Subtotal</span><b>${fmt(sub())}</b></div><div class="line2"><small>Shipping</small><small>Confirmed after your request</small></div><div class="bag-order-actions"><small>Prepaid UPI only · No cash on delivery</small>${whatsapp?`<a class="btn dark whatsapp-order" href="${whatsapp}" target="_blank" rel="noopener noreferrer">Order on WhatsApp ↗</a>`:''}
     <button class="btn ${whatsapp?'line':'dark'}" type="button" data-a="checkout">Request an order online</button>
     ${whatsapp?'<small>WhatsApp opens with your bag details ready to send.</small>':''}</div>`;
  }else{
@@ -156,7 +156,7 @@ function drawer(m){mode=m;draw();$('#drawer').classList.add('on');$('#shade').cl
 function closeD(){$('#drawer').classList.remove('on');$('#shade').classList.remove('on');$('#drawer').setAttribute('aria-hidden','true')}
 function dlg(html){const d=$('#dlg');$('#dm').innerHTML=html;if(!d.open)d.showModal();icons()}
 function wishT(id){const i=wish.indexOf(id);i<0?wish.push(id):wish.splice(i,1);sv();count();document.querySelectorAll(`.heart[data-id="${id}"]`).forEach(h=>{h.classList.toggle('on',i<0);h.setAttribute('aria-pressed',String(i<0));h.classList.add('pop');setTimeout(()=>h.classList.remove('pop'),400)});if($('#drawer').classList.contains('on')&&mode==='wl')draw()}
-function view(id){const p=find(id), info=HAMPER_INFO[id];dlg(`<div style="display:grid;gap:14px;text-align:center"><div style="background:${p.bg};border-radius:20px;padding:14px"><img class="${imageClass(p)}" src="${pic(p)}" alt="${p.name}" style="max-height:340px;margin:auto"></div><div><h3>${p.name}</h3><p>${p.price?fmt(p.price):'Price to be confirmed'} · ${p.type}${p.color?' · '+p.color:''}</p><p class="sub" style="margin:8px 0">${p.desc||info.copy}</p><p class="product-terms">Delivery and availability are confirmed before payment.</p><a class="product-page-link" href="${productPath(p)}">Open product page ↗</a>${info?`<h4>Shown in the photo</h4><p>${info.items}</p><p class="note">Exact contents may vary.</p><button class="btn line" data-a="photo" data-id="${info.photo}">View 4K photo</button>`:''}${p.items?`<p><b>${p.items}</b></p><p class="note">Preferences guide the mystery selection and do not guarantee specific items.</p>`:''}</div>${p.price?`<div><button class="btn dark" data-a="addc" data-id="${p.id}">Add to bag</button>${p.items?` <button class="btn line" data-a="custom" data-id="${p.id}">Choose preferences</button>`:''}</div>`:''}</div>`)}
+function view(id){const p=find(id), info=HAMPER_INFO[id];dlg(`<div style="display:grid;gap:14px;text-align:center"><div style="background:${p.bg};border-radius:20px;padding:14px"><img class="${imageClass(p)}" src="${pic(p)}" alt="${p.name}" style="max-height:340px;margin:auto"></div><div><h3>${p.name}</h3><p>${p.price?fmt(p.price):'Price to be confirmed'} · ${p.type}${p.color?' · '+p.color:''}</p><p class="sub" style="margin:8px 0">${p.desc||info.copy}</p><p class="product-terms">Prepaid UPI only. Scoopheaven confirms delivery charges and availability before you pay.</p><a class="product-page-link" href="${productPath(p)}">Open product page ↗</a>${info?`<h4>Shown in the photo</h4><p>${info.items}</p><p class="note">Exact contents may vary.</p><button class="btn line" data-a="photo" data-id="${info.photo}">View 4K photo</button>`:''}${p.items?`<p><b>${p.items}</b></p><p class="note">Preferences guide the mystery selection and do not guarantee specific items.</p>`:''}</div>${p.price?`<div><button class="btn dark" data-a="addc" data-id="${p.id}">Add to bag</button>${p.items?` <button class="btn line" data-a="custom" data-id="${p.id}">Choose preferences</button>`:''}</div>`:''}</div>`)}
 
 /* customizer */
 const C={step:0,size:'trial',color:'',pref:new Set(),occ:'',msg:''};
@@ -213,7 +213,7 @@ function checkout(){
   if(!cart.length)return;
   closeD();
   dlg(`<h3>Request an order</h3>
-    <p class="order-help">We’ll use these details to arrange delivery and confirm the final total with you. Payment is arranged after confirmation.</p>
+    <p class="order-help">We’ll use these details to arrange delivery and confirm the final total with you. Prepaid UPI only. Cash on delivery is unavailable.</p>
     <form id="order-form">
       <div class="fgrid">
         <label>Full name<input name="name" autocomplete="name" minlength="2" maxlength="100" required></label>
@@ -269,7 +269,7 @@ async function place(form){
       <p>Save your tracking ID and use it with your email to check the status.</p>
       <div class="sum"><span>Tracking ID</span><output class="tracking-id">${safe(order.id)}</output>
         <span>Items subtotal <b>${fmt(order.subtotal)}</b></span></div>
-      <p class="order-help">We’ll confirm delivery and payment separately. No payment has been collected.</p>`);
+      <p class="order-help">Check Track Order after we confirm the delivery charge. Your UPI QR and exact total will appear there. No payment has been collected yet.</p>`);
   } catch(error) {
     message.textContent = error.name==='TimeoutError' || error instanceof TypeError
       ? 'We couldn’t confirm the request. Try again with the same details to avoid a duplicate.'
@@ -290,6 +290,29 @@ function track(){
     <button class="btn dark" type="submit">Check status</button>
     <div id="tr" role="status"></div>
   </form>`);
+}
+
+function canShowUpiPayment(order){
+  return order.status==='confirmed' && order.paymentStatus==='awaiting_payment' &&
+    Number.isInteger(order.deliveryFee) && order.deliveryFee>=0 &&
+    Number.isInteger(order.subtotal) && order.subtotal>0;
+}
+
+function upiPaymentDetails(order){
+  if(!canShowUpiPayment(order))return '';
+  const total = fmt(order.subtotal+order.deliveryFee);
+  const message = encodeURIComponent('Hi Scoopheaven, I paid '+total+' by UPI for order '+order.id+
+    '. My UPI transaction reference is: ');
+  return `<section class="upi-payment" aria-labelledby="upi-payment-title">
+    <h4 id="upi-payment-title">Pay ${total} by UPI</h4>
+    <p>Scan the QR with your UPI app, check the recipient, and enter the exact amount. If you’re on your phone, save the QR and open it in your UPI app.</p>
+    <img src="/images/upi-payment-qr.jpg" width="1080" height="927" alt="Scoopheaven UPI payment QR code">
+    <div class="upi-payment-actions">
+      <a class="btn line" href="/images/upi-payment-qr.jpg" download="scoopheaven-upi-qr.jpg">Save payment QR</a>
+      <a class="btn dark" href="https://wa.me/${ORDER_WHATSAPP}?text=${message}" target="_blank" rel="noopener noreferrer">Share UPI reference ↗</a>
+    </div>
+    <p class="product-terms">Send the reference after you pay. Scoopheaven checks the payment before dispatch.</p>
+  </section>`;
 }
 
 function courierLink(value){
@@ -316,7 +339,7 @@ async function showTracking(form){
     output.innerHTML=`<div class="sum"><b>${safe(ORDER_STATUS[order.status] || order.status)}</b>
       <span>Items subtotal ${fmt(order.subtotal)}</span>${fees}
       <span>${paymentLabel[order.paymentStatus] || 'Payment to be confirmed'}</span></div>
-      ${courier?`<a class="btn line" href="${safe(courier)}" target="_blank" rel="noopener noreferrer">Track with courier ↗</a>`:''}`;
+      ${upiPaymentDetails(order)}${courier?`<a class="btn line" href="${safe(courier)}" target="_blank" rel="noopener noreferrer">Track with courier ↗</a>`:''}`;
   } catch(error) {
     output.textContent = error instanceof TypeError ? 'Tracking is temporarily unavailable.' : error.message;
   } finally {
