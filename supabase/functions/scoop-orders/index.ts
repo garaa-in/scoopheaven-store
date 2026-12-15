@@ -1,5 +1,6 @@
 const origins = new Set([
   "https://scoopheaven-store.onrender.com",
+  "https://scoopstore-parth.onrender.com",
   "https://scoopstore.xyz",
   "https://www.scoopstore.xyz",
 ]);
