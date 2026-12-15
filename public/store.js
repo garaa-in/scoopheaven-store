@@ -133,7 +133,7 @@ function whatsappOrderLink(lines){
     'Hi Scoopheaven! I’d like to order:',
     '', ...items, '',
     'Items subtotal: '+fmt(subtotal),
-    'Please confirm stock and delivery charges before I pay by UPI. I understand cash on delivery is unavailable. Thank you!',
+    'Please confirm availability and the delivery total. Thank you!',
   ].join('\n');
   return 'https://wa.me/'+ORDER_WHATSAPP+'?text='+encodeURIComponent(message);
 }
