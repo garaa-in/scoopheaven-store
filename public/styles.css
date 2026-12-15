@@ -288,3 +288,5 @@ dialog.quick-dialog{width:min(760px,calc(100% - 24px));max-height:calc(100dvh - 
  .quick-actions{padding:10px 12px}
  .quick-actions .btn{flex:1;padding:10px 12px}
 }
+
+.stage > img.cutout{filter:drop-shadow(0 5px 8px #fff) drop-shadow(0 12px 14px #ffffffd9)}
