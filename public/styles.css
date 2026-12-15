@@ -194,3 +194,9 @@ i[data-lucide=x]::before{content:"×"}
 .order-error{color:#9b214e;margin:8px 0}
 .tracking-id{font:600 .92rem ui-monospace,monospace;overflow-wrap:anywhere;user-select:all}
 #tr{margin-top:14px}
+
+.bag-order-actions{display:grid;gap:8px;margin-top:12px}
+.bag-order-actions .btn{justify-content:center;text-align:center}
+.bag-order-actions small{text-align:center;color:#654767}
+.bag-order-actions .whatsapp-order{background:#1b6448}
+.bag-order-actions .whatsapp-order:hover{background:#154e39}

@@ -78,12 +78,30 @@ function add(id,prefs,custom){
  sv();count();toast('Packed with a little love ♡');if($('#drawer').classList.contains('on'))draw();
 }
 function sub(){return cart.reduce((a,i)=>a+i.price*i.qty,0)}
+function whatsappOrderLink(lines){
+  if(!/^[1-9][0-9]{7,14}$/.test(ORDER_WHATSAPP) || !lines.length)return '';
+  const items = lines.map(line=>{
+    const notes = line.prefs ? '\n   Preferences: '+line.prefs : '';
+    return '• '+line.qty+' × '+line.name+' — '+fmt(line.price*line.qty)+notes;
+  });
+  const subtotal = lines.reduce((total,line)=>total+line.price*line.qty,0);
+  const message = [
+    'Hi Scoopheaven! I’d like to order:',
+    '', ...items, '',
+    'Items subtotal: '+fmt(subtotal),
+    'Please confirm availability, delivery charges, and payment details. Thank you!',
+  ].join('\n');
+  return 'https://wa.me/'+ORDER_WHATSAPP+'?text='+encodeURIComponent(message);
+}
 function draw(){
  const d=$('#db'),f=$('#df');$('#dt').textContent=mode==='bag'?'Your Bag':'Wishlist ♡';
  if(mode==='bag'){
   if(!cart.length){d.innerHTML=`<div class="empty">${bunny()}<p style="margin-top:10px">Your bag is waiting for a little happiness.</p></div>`;f.innerHTML='';return}
   d.innerHTML=cart.map((i,n)=>`<div class="it"><img class="${imageClass(i)}" src="${pic(i)}" alt=""><div><b>${i.name}</b><small>${safe(i.prefs||'')}</small><div class="q"><button data-a="dec" data-id="${n}" aria-label="Decrease">−</button>${i.qty}<button data-a="inc" data-id="${n}" aria-label="Increase">+</button></div></div><div style="text-align:right">${fmt(i.price*i.qty)}<br><button data-a="rm" data-id="${n}" style="font-size:12px;text-decoration:underline">Remove</button></div></div>`).join('');
-  f.innerHTML=`<div class="line2"><span>Subtotal</span><b>${fmt(sub())}</b></div><div class="line2"><small>Shipping</small><small>Confirmed after your request</small></div><button class="btn dark" style="justify-content:center" data-a="checkout">Request an order</button>`;
+  const whatsapp = whatsappOrderLink(cart);
+  f.innerHTML=`<div class="line2"><span>Subtotal</span><b>${fmt(sub())}</b></div><div class="line2"><small>Shipping</small><small>Confirmed after your request</small></div><div class="bag-order-actions">${whatsapp?`<a class="btn dark whatsapp-order" href="${whatsapp}" target="_blank" rel="noopener noreferrer">Order on WhatsApp ↗</a>`:''}
+    <button class="btn ${whatsapp?'line':'dark'}" type="button" data-a="checkout">Request an order online</button>
+    ${whatsapp?'<small>WhatsApp opens with your bag details ready to send.</small>':''}</div>`;
  }else{
   const w=wish.map(find).filter(Boolean);f.innerHTML='';
   d.innerHTML=w.length?w.map(p=>`<div class="it"><img class="${imageClass(p)}" src="${pic(p)}" alt=""><div><b>${p.name}</b><small>${p.price?fmt(p.price):'Price to be confirmed'}</small></div><div style="text-align:right">${p.price?`<button class="bagbtn" data-a="add" data-id="${p.id}" aria-label="Add to bag"><i data-lucide="shopping-bag" class="ic"></i></button>`:''}<br><button data-a="wish" data-id="${p.id}" style="font-size:12px;text-decoration:underline">Remove</button></div></div>`).join(''):`<div class="empty">${bunny()}<p style="margin-top:10px">No favourites yet. Tap a ♡ to save one.</p></div>`;
