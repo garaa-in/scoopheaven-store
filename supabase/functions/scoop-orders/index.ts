@@ -1,14 +1,16 @@
-const origin = "https://scoopheaven-store.onrender.com";
+const origins = new Set([
+  "https://scoopheaven-store.onrender.com",
+  "https://scoopstore.xyz",
+  "https://www.scoopstore.xyz",
+]);
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const headers = {
-  "Access-Control-Allow-Origin": origin,
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type",
   "Content-Type": "application/json",
   "Cache-Control": "no-store",
   "Vary": "Origin",
 };
-const reply = (body, status = 200) => new Response(JSON.stringify(body), { status, headers });
 const safeText = (value, max, minimum = 0) => {
   if (typeof value !== "string") return null;
   const text = value.trim();
@@ -16,9 +18,12 @@ const safeText = (value, max, minimum = 0) => {
 };
 
 Deno.serve(async (request) => {
-  if (request.headers.get("origin") && request.headers.get("origin") !== origin)
-    return reply({ error: "Origin is not allowed." }, 403);
-  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
+  const origin = request.headers.get("origin");
+  const responseHeaders = new Headers(headers);
+  const reply = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: responseHeaders });
+  if (origin && !origins.has(origin)) return reply({ error: "Origin is not allowed." }, 403);
+  if (origin) responseHeaders.set("Access-Control-Allow-Origin", origin);
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: responseHeaders });
   if (request.method !== "POST") return reply({ error: "Use POST." }, 405);
   if (!request.headers.get("content-type")?.startsWith("application/json"))
     return reply({ error: "Expected JSON." }, 415);
