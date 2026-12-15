@@ -21,7 +21,7 @@ const HP=[
  {id:'prl',name:'Pearl Edition',color:'White & Pink',price:249,img:'pearl-edition',bg:'#FDF3F6'}];
 const ALL=[...SC.map(p=>({...p,type:'Mystery Scoop',color:''})),...HP.map(p=>({...p,type:'Gift Hamper'}))];
 const MENU={'Hair & Accessories':['Scrunchie','Claw Clip','Hair Clip','Bracelet','Necklace','Phone Charms','Keychain','Bag Charm'],'Stationery':['Mini Diary','Diary','Pen','Highlighter','Stickers','Sticky Notes','Eraser'],'Cute Essentials':['Mini Bag','Coin Purse','Mini Purse','Paper Soap','Wet Wipes','Tumbler','Sleep Mask','Hot Water Bag','Foldable Fan']};
-const FAQ=[['What is a Mystery Scoop?','A surprise box of handpicked cute essentials. You choose the size and your preferences guide the selection; exact items stay a surprise.'],['Can I choose my favourite colour?','Yes, you can pick a colour preference in Build Your Happiness. Preferences guide the curation and do not guarantee specific items.'],['Can I select specific products?','Mystery Scoops are curated by us. Hampers are shown with the contents in the photos.'],['Can I send a scoop as a gift?','You can add a personalised gift message at customization and checkout.'],['How long does delivery take?','[Placeholder: delivery timeline to be confirmed by Scoopheaven]'],['What is your return and exchange policy?','[Placeholder: return and exchange policy to be confirmed by Scoopheaven]']];
+const FAQ=[['What is a Mystery Scoop?','A surprise box of handpicked cute essentials. You choose the size and your preferences guide the selection; exact items stay a surprise.'],['Can I choose my favourite colour?','Yes, you can pick a colour preference in Build Your Happiness. Preferences guide the curation and do not guarantee specific items.'],['Can I select specific products?','Mystery Scoops are curated by us. Hampers are shown with the contents in the photos.'],['Can I send a scoop as a gift?','You can add a personalised gift message at customization and checkout.'],['How long does delivery take?','Share your PIN code with Scoopheaven. We’ll confirm delivery availability, the charge, and the estimated arrival before you pay.'],['What is your return and exchange policy?','Contact Scoopheaven on WhatsApp for help with a return, exchange, or damaged order. Include your tracking ID if you have one.']];
 const pic = p => IMAGES[p.img];
 const imageClass = p => p.img.startsWith('box-') ? 'cutout' : '';
 const safe = value => String(value).replace(/[&<>"']/g, character =>
@@ -59,9 +59,53 @@ function gallery(){
 }
 const find=id=>ALL.find(p=>p.id===id);
 
+const productPath = p => '/products/'+p.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'')+'/';
+
+function catalogMatches(products, {q='',category='',price='',sort=''}={}){
+  const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = products.filter(product=>{
+    const info = HAMPER_INFO[product.id];
+    const searchable = [product.name,product.type,product.color,product.desc,info?.copy,info?.items]
+      .filter(Boolean).join(' ').toLowerCase();
+    return (!category || product.type===category) && (!price || product.price<=Number(price)) &&
+      words.every(word=>searchable.includes(word));
+  });
+  if(sort==='asc')matches.sort((first,second)=>first.price-second.price);
+  if(sort==='desc')matches.sort((first,second)=>second.price-first.price);
+  if(sort==='name')matches.sort((first,second)=>first.name.localeCompare(second.name));
+  return matches;
+}
+
+function renderCatalog(filters){
+ const products = catalogMatches(ALL,filters);
+ const scoops = products.filter(product=>product.type==='Mystery Scoop');
+ const hampers = products.filter(product=>product.type==='Gift Hamper');
+ $('#mystery').hidden = !scoops.length;
+ $('#hampers').hidden = !hampers.length;
+ $('#shop-results').textContent = products.length
+   ? products.length+' of '+ALL.length+' products'
+   : 'No matching products. Try a different search or clear the filters.';
+ $('#scoops').innerHTML=scoops.map(p=>`<article class="sc" style="background:${p.bg}" tabindex="0" data-a="view" data-id="${p.id}" role="button" aria-label="${p.name} details">${p.crown?'<svg class="crown" viewBox="0 0 60 36" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 32L8 8l14 12 8-16 8 16 14-12 4 24z" fill="#fff6e9"/></svg>':''}<h3>${p.name}</h3><div class="pr">${fmt(p.price)}</div><img class="cutout" src="${pic(p)}" alt="" loading="lazy"><small>${p.items.replace(' + ','<br>+ ')}</small><span class="arrow"><i data-lucide="arrow-right" class="ic"></i></span></article>`).join('');
+ $('#hamp').innerHTML=hampers.map(p=>`<article class="hp glass" style="background:${p.bg}"><button class="heart ${wish.includes(p.id)?'on':''}" data-a="wish" data-id="${p.id}" aria-label="Save ${p.name} to wishlist" aria-pressed="${wish.includes(p.id)}"><i data-lucide="heart" class="ic"></i></button><div class="ph" style="background:${p.bg}" data-a="view" data-id="${p.id}" role="button" tabindex="0" aria-label="${p.name} details"><img class="${imageClass(p)}" src="${pic(p)}" alt="${p.name} gift hamper" loading="lazy"></div><div class="row"><div><b><a href="${productPath(p)}">${p.name}</a></b><span>${p.price?fmt(p.price):'Price to be confirmed'}</span><small class="hamper-copy">${HAMPER_INFO[p.id].copy}</small></div>${p.price?`<button class="bagbtn" data-a="add" data-id="${p.id}" aria-label="Add ${p.name} to bag"><i data-lucide="shopping-bag" class="ic"></i></button>`:''}</div></article>`).join('');
+ icons();
+}
+
+function bindCatalog(){
+  const form = $('#shop-controls');
+  function refresh(){renderCatalog(Object.fromEntries(new FormData(form)))}
+  form.addEventListener('input',refresh);
+  form.addEventListener('submit',event=>{event.preventDefault();refresh()});
+  form.addEventListener('reset',()=>queueMicrotask(refresh));
+  for(const link of document.querySelectorAll('a[href="#mystery"], a[href="#hampers"]')){
+    link.addEventListener('click',()=>{
+      form.reset();
+      renderCatalog();
+    });
+  }
+}
 function grids(){
- $('#scoops').innerHTML=SC.map(p=>`<article class="sc" style="background:${p.bg}" tabindex="0" data-a="view" data-id="${p.id}" role="button" aria-label="${p.name} details">${p.crown?'<svg class="crown" viewBox="0 0 60 36" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 32L8 8l14 12 8-16 8 16 14-12 4 24z" fill="#fff6e9"/></svg>':''}<h3>${p.name}</h3><div class="pr">${fmt(p.price)}</div><img class="cutout" src="${pic(p)}" alt="" loading="lazy"><small>${p.items.replace(' + ','<br>+ ')}</small><span class="arrow"><i data-lucide="arrow-right" class="ic"></i></span></article>`).join('');
- $('#hamp').innerHTML=HP.map(p=>`<article class="hp glass" style="background:${p.bg}"><button class="heart ${wish.includes(p.id)?'on':''}" data-a="wish" data-id="${p.id}" aria-label="Save ${p.name} to wishlist"><i data-lucide="heart" class="ic"></i></button><div class="ph" style="background:${p.bg}" data-a="view" data-id="${p.id}" role="button" tabindex="0" aria-label="${p.name} details"><img class="${imageClass(p)}" src="${pic(p)}" alt="${p.name} gift hamper" loading="lazy"></div><div class="row"><div><b>${p.name}</b><span>${p.price?fmt(p.price):'Price to be confirmed'}</span><small class="hamper-copy">${HAMPER_INFO[p.id].copy}</small></div>${p.price?`<button class="bagbtn" data-a="add" data-id="${p.id}" aria-label="Add ${p.name} to bag"><i data-lucide="shopping-bag" class="ic"></i></button>`:''}</div></article>`).join('');
+ renderCatalog();
+ bindCatalog();
  $('#menubun').innerHTML=bunny();
  const ic={'Scrunchie':'circle-dot','Claw Clip':'paperclip','Bracelet':'circle','Mini Diary':'book-heart','Tumbler':'cup-soda'};
  $('#pills').innerHTML=['Scrunchie','Claw Clip','Bracelet','Mini Diary','Tumbler'].map(n=>`<span class="pill glass"><i data-lucide="${ic[n]}" class="ic"></i>${n}</span>`).join('')+`<button class="pill glass" data-a="menu">View Full Menu →</button>`;
@@ -111,8 +155,8 @@ function draw(){
 function drawer(m){mode=m;draw();$('#drawer').classList.add('on');$('#shade').classList.add('on');$('#drawer').setAttribute('aria-hidden','false')}
 function closeD(){$('#drawer').classList.remove('on');$('#shade').classList.remove('on');$('#drawer').setAttribute('aria-hidden','true')}
 function dlg(html){const d=$('#dlg');$('#dm').innerHTML=html;if(!d.open)d.showModal();icons()}
-function wishT(id){const i=wish.indexOf(id);i<0?wish.push(id):wish.splice(i,1);sv();count();document.querySelectorAll(`.heart[data-id="${id}"]`).forEach(h=>{h.classList.toggle('on',i<0);h.classList.add('pop');setTimeout(()=>h.classList.remove('pop'),400)});if($('#drawer').classList.contains('on')&&mode==='wl')draw()}
-function view(id){const p=find(id), info=HAMPER_INFO[id];dlg(`<div style="display:grid;gap:14px;text-align:center"><div style="background:${p.bg};border-radius:20px;padding:14px"><img class="${imageClass(p)}" src="${pic(p)}" alt="${p.name}" style="max-height:340px;margin:auto"></div><div><h3>${p.name}</h3><p>${p.price?fmt(p.price):'Price to be confirmed'} · ${p.type}${p.color?' · '+p.color:''}</p><p class="sub" style="margin:8px 0">${p.desc||info.copy}</p>${info?`<h4>Shown in the photo</h4><p>${info.items}</p><p class="note">Exact contents may vary.</p><button class="btn line" data-a="photo" data-id="${info.photo}">View 4K photo</button>`:''}${p.items?`<p><b>${p.items}</b></p><p class="note">Preferences guide the mystery selection and do not guarantee specific items.</p>`:''}</div>${p.price?`<div><button class="btn dark" data-a="addc" data-id="${p.id}">Add to bag</button>${p.items?` <button class="btn line" data-a="custom" data-id="${p.id}">Choose preferences</button>`:''}</div>`:''}</div>`)}
+function wishT(id){const i=wish.indexOf(id);i<0?wish.push(id):wish.splice(i,1);sv();count();document.querySelectorAll(`.heart[data-id="${id}"]`).forEach(h=>{h.classList.toggle('on',i<0);h.setAttribute('aria-pressed',String(i<0));h.classList.add('pop');setTimeout(()=>h.classList.remove('pop'),400)});if($('#drawer').classList.contains('on')&&mode==='wl')draw()}
+function view(id){const p=find(id), info=HAMPER_INFO[id];dlg(`<div style="display:grid;gap:14px;text-align:center"><div style="background:${p.bg};border-radius:20px;padding:14px"><img class="${imageClass(p)}" src="${pic(p)}" alt="${p.name}" style="max-height:340px;margin:auto"></div><div><h3>${p.name}</h3><p>${p.price?fmt(p.price):'Price to be confirmed'} · ${p.type}${p.color?' · '+p.color:''}</p><p class="sub" style="margin:8px 0">${p.desc||info.copy}</p><p class="product-terms">Delivery and availability are confirmed before payment.</p><a class="product-page-link" href="${productPath(p)}">Open product page ↗</a>${info?`<h4>Shown in the photo</h4><p>${info.items}</p><p class="note">Exact contents may vary.</p><button class="btn line" data-a="photo" data-id="${info.photo}">View 4K photo</button>`:''}${p.items?`<p><b>${p.items}</b></p><p class="note">Preferences guide the mystery selection and do not guarantee specific items.</p>`:''}</div>${p.price?`<div><button class="btn dark" data-a="addc" data-id="${p.id}">Add to bag</button>${p.items?` <button class="btn line" data-a="custom" data-id="${p.id}">Choose preferences</button>`:''}</div>`:''}</div>`)}
 
 /* customizer */
 const C={step:0,size:'trial',color:'',pref:new Set(),occ:'',msg:''};
@@ -248,6 +292,14 @@ function track(){
   </form>`);
 }
 
+function courierLink(value){
+  if(!value)return '';
+  try{
+    const url = new URL(value);
+    return url.protocol==='https:' && !url.username && !url.password ? url.href : '';
+  }catch{return ''}
+}
+
 async function showTracking(form){
   const output = form.querySelector('#tr');
   const button = form.querySelector('button[type=submit]');
@@ -256,7 +308,15 @@ async function showTracking(form){
   output.textContent = 'Checking…';
   try {
     const order = await orderAPI({action:'track',id:id.trim(),email});
-    output.innerHTML=`<div class="sum"><b>${safe(ORDER_STATUS[order.status] || order.status)}</b><span>Items subtotal ${fmt(order.subtotal)}</span></div>`;
+    const fees = Number.isInteger(order.deliveryFee)
+      ? `<span>Delivery ${fmt(order.deliveryFee)}</span><b>Total ${fmt(order.subtotal+order.deliveryFee)}</b>`
+      : '<span>Delivery charge to be confirmed</span>';
+    const paymentLabel = {awaiting_payment:'Awaiting payment',paid:'Payment verified',refunded:'Refund recorded'};
+    const courier = courierLink(order.courierTrackingUrl);
+    output.innerHTML=`<div class="sum"><b>${safe(ORDER_STATUS[order.status] || order.status)}</b>
+      <span>Items subtotal ${fmt(order.subtotal)}</span>${fees}
+      <span>${paymentLabel[order.paymentStatus] || 'Payment to be confirmed'}</span></div>
+      ${courier?`<a class="btn line" href="${safe(courier)}" target="_blank" rel="noopener noreferrer">Track with courier ↗</a>`:''}`;
   } catch(error) {
     output.textContent = error instanceof TypeError ? 'Tracking is temporarily unavailable.' : error.message;
   } finally {
@@ -275,7 +335,6 @@ const A={
  custom:id=>{const scoop=SC.find(item=>item.id===id);if(scoop)C.size=scoop.id;C.step=scoop?1:0;custom()},cset:(v,t)=>{C[t.dataset.k]=v;custom()},cnext:()=>{const m=$('#cm');if(m)C.msg=m.value;C.step++;custom()},cback:()=>{const m=$('#cm');if(m)C.msg=m.value;C.step--;custom()},
  cadd:()=>{const z=SC.find(x=>x.id===C.size);add(null,`${C.color||'Surprise me'} · ${preferencesText()} · ${C.occ||'Just because'}${C.msg?' · Note: '+C.msg:''}`,{id:'custom-'+Date.now(),name:'Custom '+z.name,price:z.price,img:z.img});$('#dlg').close();drawer('bag')},
  checkout,track,search,photo:showPhoto,menu:()=>{const d=$('#fullmenu');d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'})},
- acct:()=>toast('Accounts arrive with the backend'),ph:()=>toast('Link coming soon')
 };
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-a]');
@@ -287,6 +346,9 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-a]')){e.preventDefault();A[e.target.dataset.a](e.target.dataset.id,e.target)}if(e.key==='Escape')closeD()});
 $('#burger').addEventListener('click',e=>{const o=$('#links').classList.toggle('on');e.currentTarget.setAttribute('aria-expanded',o)});
 grids();gallery();count();icons();
+$('#support-whatsapp').href = 'https://wa.me/'+ORDER_WHATSAPP;
+const productRequest = new URLSearchParams(location.search).get('product');
+if(productRequest && find(productRequest))view(productRequest);
 const io='IntersectionObserver'in window?new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.08}):null;
 document.querySelectorAll('.rv').forEach(el=>io?io.observe(el):el.classList.add('in'));
 

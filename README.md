@@ -12,7 +12,12 @@ The database definition is in `supabase/schema/scoop_order_backend.sql`. The SQL
 
 1. Open the Scoopheaven project in Supabase and select **Table Editor**, then **scoop_orders**.
 2. Review new rows with status `received`. Confirm delivery, availability, and how the customer should pay using the contact details on that row.
-3. Set status to `confirmed`, `packing`, `shipped`, `delivered`, or `cancelled` as appropriate. The customer can see the status with their tracking ID and email.
-4. Keep the storefront display prices and the server-side `scoop_products` prices in sync when changing the catalog.
+3. Enter the confirmed shipping charge in `delivery_fee_rupees` and set `payment_status` to `paid` only after verifying the credit. Add the courier’s HTTPS tracking URL to `courier_tracking_url` when available.
+4. Set status to `confirmed`, `packing`, `shipped`, `delivered`, or `cancelled` as appropriate. The customer can see the status with their tracking ID and email.
+5. Keep the storefront display prices and the server-side `scoop_products` prices in sync when changing the catalog.
 
 Order emails, automatic shipping updates, and payment reconciliation are separate integrations.
+
+## Catalog pages
+
+After editing the catalog in `public/store.js`, run `node scripts/build-product-pages.mjs` and commit the regenerated product pages and sitemap. Product prices are also stored in the server-side `scoop_products` table.

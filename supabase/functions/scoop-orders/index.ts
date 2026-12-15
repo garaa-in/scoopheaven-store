@@ -46,7 +46,7 @@ Deno.serve(async (request) => {
       if (typeof input.id !== "string" || !uuid.test(input.id))
         return reply({ error: "Enter the full tracking ID." }, 400);
       const query = new URLSearchParams({
-        select: "id,status,item_subtotal,created_at",
+        select: "id,status,item_subtotal,created_at,delivery_fee_rupees,payment_status,courier_tracking_url",
         id: "eq." + input.id,
         email: "eq." + email,
         limit: "1",
@@ -55,7 +55,8 @@ Deno.serve(async (request) => {
       if (!result.ok) throw new Error();
       const [order] = await result.json();
       if (!order) return reply({ error: "No order matched that tracking ID and email." }, 404);
-      return reply({ id: order.id, status: order.status, subtotal: order.item_subtotal, createdAt: order.created_at });
+      return reply({ id: order.id, status: order.status, subtotal: order.item_subtotal, createdAt: order.created_at,
+        deliveryFee: order.delivery_fee_rupees, paymentStatus: order.payment_status, courierTrackingUrl: order.courier_tracking_url });
     }
     if (input.action !== "submit") return reply({ error: "Unknown action." }, 400);
     if (typeof input.requestId !== "string" || !uuid.test(input.requestId))
