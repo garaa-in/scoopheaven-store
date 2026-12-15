@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scoopheaven ♡ A little scoop of happiness</title>
+<meta name="description" content="Kawaii mystery scoops, gift hampers and cute essentials by Scoopheaven.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.383.0/dist/umd/lucide.min.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav aria-label="Main">
+  <a class="logo" href="#top" aria-label="Scoopheaven home"><img src="images/logo.webp" alt=""><span>Scoopheaven</span></a>
+  <div class="links" id="links">
+    <a href="#top" class="on">Home</a><a href="#mystery">Mystery Scoops</a><a href="#hampers">Gift Hampers</a><a href="#menu">Scoop Menu</a><a href="#gallery">Gallery</a><a href="#" data-a="track">Track Order</a>
+  </div>
+  <div class="tools">
+    <button data-a="search" aria-label="Search"><i data-lucide="search"></i></button>
+    <button data-a="wl" aria-label="Wishlist"><i data-lucide="heart"></i><span class="cnt" id="wc">0</span></button>
+    <button data-a="bag" aria-label="Shopping bag"><i data-lucide="shopping-bag"></i><span class="cnt" id="bc">0</span></button>
+    <button data-a="acct" aria-label="Account"><i data-lucide="user"></i></button>
+    <button id="burger" aria-label="Menu" aria-expanded="false"><i data-lucide="menu"></i></button>
+  </div>
+</nav>
+
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs><filter id="photo-cutout" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+    <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .30 .38 .32 0 0"/>
+    <feComponentTransfer result="mask"><feFuncA type="linear" slope="6" intercept="-.24"/></feComponentTransfer>
+    <feComposite in="SourceGraphic" in2="mask" operator="in"/>
+  </filter></defs>
+</svg>
+<main id="top">
+<div class="wrap hero">
+  <div>
+    <p class="lab">✦ SCOOPHEAVEN</p>
+    <h1>A Little Scoop<br>of <em>Happiness.</em></h1>
+    <p>Cute surprises, handpicked treasures and little things that make your day.</p>
+    <div class="btns"><a class="btn dark" href="#mystery">Discover Your Scoop ↗</a><a class="btn line" href="#hampers">Explore Hampers</a></div>
+  </div>
+  <div class="stage">
+    <svg class="sp" style="top:12%;left:6%;width:34px" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z"/></svg>
+    <svg class="sp" style="top:30%;right:2%;width:22px;animation-delay:-2s" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z"/></svg>
+    
+    <img class="cutout" src="images/hero.webp" alt="Scoopheaven lavender gift box with a bunny peeking from the corner" width="800" height="800">
+  </div>
+</div>
+
+<div class="wrap rv"><div class="hl glass">
+  <div><i data-lucide="gift"></i>Curated with Love</div><div><i data-lucide="sparkles"></i>Aesthetic &amp; Cute</div><div><i data-lucide="package-check"></i>Thoughtfully Packed</div><div><i data-lucide="heart-handshake"></i>Made for Gifting</div>
+</div></div>
+
+<section id="mystery" class="rv"><div class="wrap">
+  <h2 class="h2">✦ Mystery Scoops</h2><p class="sub">Surprise boxes filled with handpicked essentials!</p>
+  <div class="grid4" id="scoops"></div>
+</div></section>
+
+<section id="hampers" class="rv"><div class="wrap">
+  <h2 class="h2">✦ Gift Hampers</h2><p class="sub">Thoughtful, aesthetic and ready to gift!</p>
+  <div class="hamp" id="hamp"></div>
+</div></section>
+
+<section class="rv" style="padding-top:10px"><div class="wrap">
+  <div class="build glass">
+    <img class="cutout" src="images/box-lavender.webp" alt="" loading="lazy">
+    <div><h2>Build Your Happiness ♡</h2><p>Pick your scoop size, favourite colour and the items you’d love to find.</p></div>
+    <button class="btn dark" data-a="custom">Start Customizing ↗</button>
+  </div>
+</div></section>
+
+<section id="menu" class="rv"><div class="wrap menuwrap">
+  <svg class="bun" viewBox="0 0 100 110" aria-hidden="true" id="menubun"></svg>
+  <h2 class="h2">✦ The Scoop Menu</h2><p class="sub">Explore the cute essentials you might discover in your scoop!</p>
+  <div class="pills" id="pills"></div>
+  <details class="full glass" id="fullmenu"><summary>View Full Menu →</summary>
+    <div class="cols" id="cols"></div>
+    <p class="note">Items are mystery picks and not individually priced. Contents vary by scoop.</p>
+  </details>
+</div></section>
+
+<section class="rv"><div class="wrap">
+  <h2 class="h2">✦ How Scoopheaven Works</h2><p class="sub">Four little steps to happiness</p>
+  <div class="steps">
+    <div class="st"><i data-lucide="gift"></i><small>01</small>Choose Your Scoop</div><i class="ar" data-lucide="arrow-right"></i>
+    <div class="st"><i data-lucide="sliders-horizontal"></i><small>02</small>Set Your Preferences</div><i class="ar" data-lucide="arrow-right"></i>
+    <div class="st"><i data-lucide="package-open"></i><small>03</small>We Curate Your Box</div><i class="ar" data-lucide="arrow-right"></i>
+    <div class="st"><i data-lucide="truck"></i><small>04</small>Get It Delivered</div>
+  </div>
+</div></section>
+
+<section id="gallery" class="rv"><div class="wrap">
+  <h2 class="h2">Photo Gallery</h2><p class="sub">See what’s inside the gift boxes and open the photos in 4K.</p>
+  <div id="gallery-grid" class="gallery-grid"></div>
+</div></section>
+
+<section id="faq" class="rv"><div class="wrap">
+  <h2 class="h2">✦ FAQs</h2><p class="sub">Little questions, answered</p>
+  <div class="faq" id="faqs"></div>
+</div></section>
+</main>
+
+<footer id="contact"><div class="wrap fg">
+  <div><div class="fl">Scoopheaven ♡</div><p style="margin-top:8px">Scoop · Gift · Surprise · Smile</p><p><em>A little scoop of happiness.</em></p></div>
+  <div><h5>Shop</h5><ul><li><a href="#mystery">Mystery Scoops</a></li><li><a href="#hampers">Gift Hampers</a></li><li><a href="#menu">Scoop Menu</a></li><li><a href="#" data-a="custom">Build Your Happiness</a></li></ul></div>
+  <div><h5>Support</h5><ul><li><a href="#" data-a="track">Track Order</a></li><li><a href="#faq">FAQs</a></li><li><a href="#faq">Shipping &amp; Returns</a></li><li><a href="#contact">Contact Us</a></li></ul></div>
+  <div><h5>Social</h5><ul><li><a href="#" data-a="ph">Instagram</a></li><li><a href="#" data-a="ph">WhatsApp</a></li><li><a href="#" data-a="ph">Email</a></li></ul><p class="note" style="text-align:left">[Contact details — placeholder]</p></div>
+</div><p class="copy">© Scoopheaven · Website preview, checkout and tracking are demos.</p></footer>
+
+
+<div id="shade"></div>
+<aside id="drawer" aria-label="Drawer" aria-hidden="true"><div class="dh"><span id="dt">Your Bag</span><button data-a="close" aria-label="Close"><i data-lucide="x"></i></button></div><div class="db" id="db"></div><div class="df" id="df"></div></aside>
+<dialog id="dlg" aria-label="Details"><button class="x" data-a="dclose" aria-label="Close"><i data-lucide="x"></i></button><div class="mb" id="dm"></div></dialog>
+<div class="toast glass" id="toast" role="status" aria-live="polite"></div>
+
+<script src="store.js"></script>
+</body>
+</html>
