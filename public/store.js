@@ -83,7 +83,7 @@ function draw(){
  if(mode==='bag'){
   if(!cart.length){d.innerHTML=`<div class="empty">${bunny()}<p style="margin-top:10px">Your bag is waiting for a little happiness.</p></div>`;f.innerHTML='';return}
   d.innerHTML=cart.map((i,n)=>`<div class="it"><img class="${imageClass(i)}" src="${pic(i)}" alt=""><div><b>${i.name}</b><small>${safe(i.prefs||'')}</small><div class="q"><button data-a="dec" data-id="${n}" aria-label="Decrease">−</button>${i.qty}<button data-a="inc" data-id="${n}" aria-label="Increase">+</button></div></div><div style="text-align:right">${fmt(i.price*i.qty)}<br><button data-a="rm" data-id="${n}" style="font-size:12px;text-decoration:underline">Remove</button></div></div>`).join('');
-  f.innerHTML=`<div class="line2"><span>Subtotal</span><b>${fmt(sub())}</b></div><div class="line2"><small>Shipping</small><small>Calculated at checkout [placeholder]</small></div><button class="btn dark" style="justify-content:center" data-a="checkout">Checkout (demo)</button>`;
+  f.innerHTML=`<div class="line2"><span>Subtotal</span><b>${fmt(sub())}</b></div><div class="line2"><small>Shipping</small><small>Confirmed after your request</small></div><button class="btn dark" style="justify-content:center" data-a="checkout">Request an order</button>`;
  }else{
   const w=wish.map(find).filter(Boolean);f.innerHTML='';
   d.innerHTML=w.length?w.map(p=>`<div class="it"><img class="${imageClass(p)}" src="${pic(p)}" alt=""><div><b>${p.name}</b><small>${p.price?fmt(p.price):'Price to be confirmed'}</small></div><div style="text-align:right">${p.price?`<button class="bagbtn" data-a="add" data-id="${p.id}" aria-label="Add to bag"><i data-lucide="shopping-bag" class="ic"></i></button>`:''}<br><button data-a="wish" data-id="${p.id}" style="font-size:12px;text-decoration:underline">Remove</button></div></div>`).join(''):`<div class="empty">${bunny()}<p style="margin-top:10px">No favourites yet. Tap a ♡ to save one.</p></div>`;
@@ -127,11 +127,128 @@ function custom(){
  else body=`<div class="opts" role="group">${s[2].map(o=>`<button class="opt ${C[s[1]]===o[0]?'sel':''}" data-a="cset" data-k="${s[1]}" data-id="${o[0]}" aria-pressed="${C[s[1]]===o[0]}">${o[1]}</button>`).join('')}</div>`;
  dlg(`<p class="note" style="text-align:left">Step ${C.step+1} of 6</p><h3>${s[0]}</h3>${body}<div class="sum"><span>Live summary</span><b>${sz.name} · ${fmt(sz.price)}</b></div><div style="display:flex;justify-content:space-between;gap:10px">${C.step?'<button class="btn line" data-a="cback">Back</button>':'<span></span>'}${C.step<5?'<button class="btn dark" data-a="cnext">Next</button>':'<button class="btn dark" data-a="cadd">Add to bag</button>'}</div>`);
 }
-/* checkout */
-function checkout(){closeD();dlg(`<span class="demo">Demo checkout: no payment is taken</span><h3>Checkout</h3><div class="fgrid"><input placeholder="Full name" aria-label="Full name" id="f1"><input type="email" placeholder="Email" aria-label="Email" id="f2"><input type="tel" placeholder="Phone number" aria-label="Phone" class="w"><input placeholder="Complete delivery address" aria-label="Address" class="w"><input placeholder="City" aria-label="City"><input placeholder="State" aria-label="State"><input placeholder="PIN code" inputmode="numeric" aria-label="PIN code"><span></span><textarea class="w" rows="2" placeholder="Gift message (optional)" aria-label="Gift message"></textarea></div><div class="sum">${cart.map(i=>`<div class="line2"><span>${i.name} × ${i.qty}${i.prefs?`<small class="checkout-prefs">${safe(i.prefs)}</small>`:''}</span><span>${fmt(i.price*i.qty)}</span></div>`).join('')}<div class="line2"><span>Shipping</span><span>[To be confirmed]</span></div><div class="line2"><b>Total</b><b>${fmt(sub())}</b></div></div><p class="note" style="margin:0 0 10px">UPI and online payment will be connected later.</p><button class="btn dark" data-a="place" style="width:100%;justify-content:center">Place demo order</button>`)}
-function place(){const n=$('#f1').value.trim(),m=$('#f2').value.trim();if(!n||!m){toast('Please add your name and email');return}const id='SH-'+Math.floor(10000+Math.random()*89999);cart=[];sv();count();dlg(`<div style="text-align:center"><div style="width:110px;margin:auto">${bunny(true)}</div><h3>Thank you, ${n.replace(/[<>&"]/g,'')} ♡</h3><p>Demo order <b>${id}</b> placed. No payment was taken.</p><p class="note">Order confirmation emails come with the backend.</p></div>`)}
-function track(){dlg(`<div style="text-align:center"><span class="demo">Demo tracking: illustrative only</span><div style="width:90px;margin:auto">${bunny()}</div><h3>Track your order</h3></div><div class="fgrid"><input placeholder="Order ID" aria-label="Order ID" id="t1"><input placeholder="Email or phone number" aria-label="Email or phone" id="t2"></div><button class="btn dark" data-a="tshow" style="width:100%;justify-content:center">Track</button><div id="tr"></div>`)}
-function tshow(){$('#tr').innerHTML=`<div class="tl">${['Order Placed','Being Curated','Packed with Love','Shipped','Delivered'].map((s,i)=>`<div class="${i<3?'d':''}"><i></i>${s}</div>`).join('')}</div><p class="note">Example timeline. Real tracking arrives with the backend.</p>`}
+/* Orders */
+const ORDER_STATUS = {
+  received:'Request received', confirmed:'Confirmed', packing:'Being packed',
+  shipped:'Shipped', delivered:'Delivered', cancelled:'Cancelled',
+};
+let pendingRequest;
+let submittingOrder = false;
+
+async function orderAPI(payload){
+  const result = await fetch(ORDER_ENDPOINT, {
+    method:'POST',
+    headers:{'Content-Type':'application/json',Authorization:'Bearer '+ORDER_ANON_KEY,apikey:ORDER_ANON_KEY},
+    body:JSON.stringify(payload),
+    signal:AbortSignal.timeout(15000),
+  });
+  const data = await result.json();
+  if(!result.ok)throw new Error(data.error || 'The order service is unavailable. Try again shortly.');
+  return data;
+}
+
+function checkout(){
+  if(!cart.length)return;
+  closeD();
+  dlg(`<h3>Request an order</h3>
+    <p class="order-help">We’ll use these details to arrange delivery and confirm the final total with you. Payment is arranged after confirmation.</p>
+    <form id="order-form">
+      <div class="fgrid">
+        <label>Full name<input name="name" autocomplete="name" minlength="2" maxlength="100" required></label>
+        <label>Email<input name="email" type="email" autocomplete="email" maxlength="150" required></label>
+        <label class="w">Mobile number<input name="phone" type="tel" autocomplete="tel-national" pattern="[6-9][0-9]{9}" maxlength="10" required></label>
+        <label class="w">Delivery address<textarea name="address" rows="2" autocomplete="street-address" minlength="6" maxlength="350" required></textarea></label>
+        <label>City<input name="city" autocomplete="address-level2" minlength="2" maxlength="80" required></label>
+        <label>State<input name="state" autocomplete="address-level1" minlength="2" maxlength="80" required></label>
+        <label>PIN code<input name="pin" autocomplete="postal-code" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" required></label>
+        <label class="w">Gift message (optional)<textarea name="gift" rows="2" maxlength="200"></textarea></label>
+      </div>
+      <div class="sum">${cart.map(line=>`<div class="line2"><span>${safe(line.name)} × ${line.qty}${line.prefs?`<small class="checkout-prefs">${safe(line.prefs)}</small>`:''}</span><span>${fmt(line.price*line.qty)}</span></div>`).join('')}
+        <div class="line2"><span>Delivery</span><span>To be confirmed</span></div>
+        <div class="line2"><b>Items subtotal</b><b>${fmt(sub())}</b></div>
+      </div>
+      <p class="order-error" role="status"></p>
+      <button class="btn dark" type="submit">Submit order request</button>
+    </form>`);
+}
+
+async function place(form){
+  if(submittingOrder || !cart.length)return;
+  const message = form.querySelector('.order-error');
+  const button = form.querySelector('button[type=submit]');
+  const lines = cart.map(line=>({line,quantity:line.qty}));
+  const items = lines.map(({line,quantity})=>({
+    sku:line.id.startsWith('custom-') ? SC.find(product=>product.img===line.img)?.id : line.id,
+    quantity, preferences:line.prefs || '',
+  }));
+  if(items.some(item=>!item.sku || item.quantity>10) || items.length>20){
+    message.textContent='Use up to 20 bag lines, with no more than 10 boxes per line.';
+    return;
+  }
+  const {email,gift,...contact} = Object.fromEntries(new FormData(form));
+  const payload = {action:'submit',email,gift,contact,items};
+  const fingerprint = JSON.stringify(payload);
+  if(pendingRequest?.fingerprint!==fingerprint)pendingRequest={fingerprint,id:crypto.randomUUID()};
+  submittingOrder = true;
+  message.textContent = '';
+  button.disabled = true;
+  button.textContent = 'Sending…';
+  try {
+    const order = await orderAPI({...payload,requestId:pendingRequest.id});
+    pendingRequest = null;
+    for(const {line,quantity} of lines){
+      if(cart.includes(line))line.qty-=quantity;
+    }
+    cart = cart.filter(line=>line.qty>0);
+    sv();
+    count();
+    if($('#drawer').classList.contains('on'))closeD();
+    dlg(`<h3>Order request received ♡</h3>
+      <p>Save your tracking ID and use it with your email to check the status.</p>
+      <div class="sum"><span>Tracking ID</span><output class="tracking-id">${safe(order.id)}</output>
+        <span>Items subtotal <b>${fmt(order.subtotal)}</b></span></div>
+      <p class="order-help">We’ll confirm delivery and payment separately. No payment has been collected.</p>`);
+  } catch(error) {
+    message.textContent = error.name==='TimeoutError' || error instanceof TypeError
+      ? 'We couldn’t confirm the request. Try again with the same details to avoid a duplicate.'
+      : error.message;
+  } finally {
+    submittingOrder = false;
+    button.disabled = false;
+    button.textContent = 'Submit order request';
+  }
+}
+
+function track(){
+  dlg(`<h3>Track your order</h3><form id="track-form">
+    <div class="fgrid">
+      <label class="w">Tracking ID<input name="id" autocomplete="off" maxlength="36" required></label>
+      <label class="w">Order email<input type="email" name="email" autocomplete="email" maxlength="150" required></label>
+    </div>
+    <button class="btn dark" type="submit">Check status</button>
+    <div id="tr" role="status"></div>
+  </form>`);
+}
+
+async function showTracking(form){
+  const output = form.querySelector('#tr');
+  const button = form.querySelector('button[type=submit]');
+  const {id,email} = Object.fromEntries(new FormData(form));
+  button.disabled = true;
+  output.textContent = 'Checking…';
+  try {
+    const order = await orderAPI({action:'track',id:id.trim(),email});
+    output.innerHTML=`<div class="sum"><b>${safe(ORDER_STATUS[order.status] || order.status)}</b><span>Items subtotal ${fmt(order.subtotal)}</span></div>`;
+  } catch(error) {
+    output.textContent = error instanceof TypeError ? 'Tracking is temporarily unavailable.' : error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+document.addEventListener('submit',event=>{
+  if(event.target.id==='order-form'){event.preventDefault();place(event.target)}
+  if(event.target.id==='track-form'){event.preventDefault();showTracking(event.target)}
+});
 function search(){dlg(`<h3>Search</h3><input id="q" type="search" placeholder="Scoops, hampers, colours, menu items…" aria-label="Search" autofocus><div id="sr"></div>`);$('#q').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();if(!q){$('#sr').innerHTML='';return}const r=ALL.filter(p=>(p.name+' '+p.color+' '+p.type).toLowerCase().includes(q)).map(p=>`<button class="res" data-a="view" data-id="${p.id}"><img class="${imageClass(p)}" src="${pic(p)}" alt=""><span><b>${p.name}</b><br><small>${p.price?fmt(p.price):'Price to be confirmed'}</small></span></button>`);const m=Object.entries(MENU).flatMap(([k,v])=>v.filter(i=>i.toLowerCase().includes(q)).map(i=>`<div class="res"><span>♡</span><span><b>${i}</b><br><small>Scoop Menu · ${k}</small></span></div>`));$('#sr').innerHTML=(r.concat(m).join(''))||'<p class="note">Nothing found yet. Try another word.</p>'})}
 
 const A={
@@ -139,7 +256,7 @@ const A={
  inc:n=>{cart[n].qty++;sv();count();draw()},dec:n=>{cart[n].qty>1?cart[n].qty--:cart.splice(n,1);sv();count();draw()},rm:n=>{cart.splice(n,1);sv();count();draw()},
  custom:id=>{const scoop=SC.find(item=>item.id===id);if(scoop)C.size=scoop.id;C.step=scoop?1:0;custom()},cset:(v,t)=>{C[t.dataset.k]=v;custom()},cnext:()=>{const m=$('#cm');if(m)C.msg=m.value;C.step++;custom()},cback:()=>{const m=$('#cm');if(m)C.msg=m.value;C.step--;custom()},
  cadd:()=>{const z=SC.find(x=>x.id===C.size);add(null,`${C.color||'Surprise me'} · ${preferencesText()} · ${C.occ||'Just because'}${C.msg?' · Note: '+C.msg:''}`,{id:'custom-'+Date.now(),name:'Custom '+z.name,price:z.price,img:z.img});$('#dlg').close();drawer('bag')},
- checkout,place,track,tshow,search,photo:showPhoto,menu:()=>{const d=$('#fullmenu');d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'})},
+ checkout,track,search,photo:showPhoto,menu:()=>{const d=$('#fullmenu');d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'})},
  acct:()=>toast('Accounts arrive with the backend'),ph:()=>toast('Link coming soon')
 };
 document.addEventListener('click',e=>{
