@@ -9,14 +9,14 @@ const {products, images, photos, details, safe} = vm.runInNewContext(
 );
 const origin = 'https://scoopheaven-store.onrender.com';
 const money = price => '₹'+price.toLocaleString('en-IN');
-const slug = product => product.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'');
+const slug = product => product.slug || product.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'');
 const path = product => '/products/'+slug(product)+'/';
 const collections = [
   {
     slug:'mystery-scoops', type:'Mystery Scoop', title:'Mystery Scoop Boxes from ₹249',
     description:'Compare four Mystery Scoop box sizes and personalise your surprise with colour and item preferences.',
-    intro:'Choose a Trial, Small, Large or Mega Scoop. Browse the Scoop Menu for ideas, from scrunchies and phone charms to stationery and everyday essentials. Pick a favourite colour and the items you would enjoy, or leave the choices as a surprise.',
-    help:'If you’re trying a Mystery Scoop for the first time, Trial Scoop is the smallest size. Small, Large and Mega Scoops include extra surprises as listed on each product page. Your choices guide the selection, and the exact mix varies.',
+    intro:'Choose a Petite, Sweet, Deluxe or Jumbo Scoop. Pick a colour and select the items you’d most like to find, or leave the preferences blank for a surprise.',
+    help:'Petite and Sweet allow one preference from a selection of small items. Deluxe allows two preferences and Jumbo allows three. We’ll try to include your picks, subject to availability.',
   },
   {
     slug:'gift-hampers', type:'Gift Hamper', title:'Gift Hampers Under ₹500',
@@ -27,6 +27,12 @@ const collections = [
 ];
 const collectionPath = collection => '/collections/'+collection.slug+'/';
 const allUrls = [origin+'/', ...collections.map(collection=>origin+collectionPath(collection))];
+const boutiqueHead = `<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/boutique.css">`;
+const mobileNav = `<div class="mobile-shop-nav" role="navigation" aria-label="Mobile shopping">
+  <a href="/">Home</a><a href="/#shop">Shop</a><a href="/?open=builder">Build</a><a href="/?open=bag">Bag</a>
+</div>`;
 
 for(const product of products){
   const hamper = details[product.id];
@@ -60,7 +66,7 @@ for(const product of products){
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="product"><meta property="og:title" content="${safe(product.name)} | Scoopheaven">
 <meta property="og:description" content="${safe(description)}"><meta property="og:image" content="${origin+image}">
-<link rel="stylesheet" href="/styles.css">
+${boutiqueHead}
 <script type="application/ld+json">${JSON.stringify(schema).replace(/</g,'\\u003c')}</script>
 </head><body>
 <header class="detail-header wrap"><a class="logo" href="/"><img src="/images/logo.webp" alt=""><span>Scoopheaven</span></a><a class="btn line" href="/#shop">Shop all</a></header>
@@ -71,14 +77,14 @@ for(const product of products){
     <div class="detail-copy"><p class="detail-category">${category}${product.color?' · '+safe(product.color):''}</p>
       <h1>${safe(product.name)}</h1><p class="detail-price">${money(product.price)}</p>
       <p>${safe(description)}</p>
-      ${hamper?`<h2>Shown in the photo</h2><p>${safe(hamper.items)}</p>`:`<h2>What’s inside</h2><p>${safe(product.items)}. Choose your favourites to guide the selection.</p>`}
+      ${hamper?`<h2>What’s inside</h2><p>${safe(hamper.items)}</p>`:`<h2>What’s inside</h2><p>${safe(product.items)}. Choose your favourites to guide the selection.</p>`}
       <p class="product-terms">Exact contents may vary. Prepaid UPI only. Scoopheaven confirms delivery charges and availability before you pay.</p>
-      <div class="detail-actions"><a class="btn dark" href="/?product=${product.id}#${anchor}">Choose this box ↗</a>${hamper?`<a class="btn line" href="/${photos[hamper.photo]}" target="_blank" rel="noopener">View 4K photo</a>`:''}</div>
+      <div class="detail-actions"><a class="btn dark" href="/?product=${product.id}#${anchor}">Choose this box · ${money(product.price)}</a>${hamper?`<a class="btn line" href="/?box=${hamper.photo}#box-preview">Explore in 3D</a><a class="product-page-link" href="/${photos[hamper.photo]}" target="_blank" rel="noopener">View 4K photo</a>`:''}</div>
     </div>
   </article>
   <section class="detail-related"><h2>Explore more ${category.toLowerCase()}</h2><ul>${products.filter(other=>other.type===product.type&&other.id!==product.id).slice(0,3).map(other=>`<li><a href="${path(other)}">${safe(other.name)} <span>${money(other.price)}</span></a></li>`).join('')}</ul></section>
 </main><footer><p class="copy"><a href="/#faq">Order help</a> · <a href="/#contact">Contact Scoopheaven</a></p></footer>
-</body></html>
+${mobileNav}</body></html>
 `,'utf8');
   allUrls.push(url);
 }
@@ -100,7 +106,7 @@ for(const collection of collections){
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="website"><meta property="og:title" content="${safe(collection.title)} | Scoopheaven">
 <meta property="og:description" content="${safe(collection.description)}"><meta property="og:image" content="${origin}/images/scoopheaven-share-v2.jpg">
-<link rel="stylesheet" href="/styles.css">
+${boutiqueHead}
 <script type="application/ld+json">${JSON.stringify(schema).replace(/</g,'\\u003c')}</script>
 </head><body>
 <header class="detail-header wrap"><a class="logo" href="/"><img src="/images/logo.webp" alt=""><span>Scoopheaven</span></a><a class="btn line" href="/#shop">Shop all</a></header>
@@ -114,7 +120,7 @@ for(const collection of collections){
   <section class="collection-help"><h2>How to choose a box</h2><p>${safe(collection.help)}</p>
   <p><a href="${collectionPath(other)}">${safe(other.title)} →</a> · <a href="/#menu">View the Scoop Menu</a></p></section>
 </main><footer><p class="copy"><a href="/#faq">Order help</a> · <a href="/#contact">Contact Scoopheaven</a></p></footer>
-</body></html>
+${mobileNav}</body></html>
 `,'utf8');
 }
 await writeFile(new URL('sitemap.xml',publicDir),

@@ -22,11 +22,12 @@
 <meta property="og:image:alt" content="Scoopheaven Little gifts, big smiles beside an open lavender gift box">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="boutique.css">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://scoopheaven-store.onrender.com/#organization","name":"Scoopheaven","url":"https://scoopheaven-store.onrender.com/","logo":"https://scoopheaven-store.onrender.com/images/logo.webp"},{"@type":"WebSite","@id":"https://scoopheaven-store.onrender.com/#website","name":"Scoopheaven","url":"https://scoopheaven-store.onrender.com/","publisher":{"@id":"https://scoopheaven-store.onrender.com/#organization"}}]}
 </script>
 </head>
-<body>
+<body class="boutique-home">
 <a class="skip-link" href="#top">Skip to content</a>
 <nav aria-label="Main">
   <a class="logo" href="#top" aria-label="Scoopheaven home"><img src="images/logo.webp" alt=""><span>Scoopheaven</span></a>
@@ -51,35 +52,52 @@
 <main id="top" tabindex="-1">
 <div class="wrap hero">
   <div>
-    <p class="lab">✦ SCOOPHEAVEN</p>
-    <h1>A Little Scoop<br>of <em>Happiness.</em></h1>
-    <p>Cute surprises, handpicked treasures and little things that make your day.</p>
-    <div class="btns"><a class="btn dark" href="#mystery">Discover Your Scoop ↗</a><a class="btn line" href="#hampers">Explore Hampers</a></div>
+    <h1>A little scoop<br>of <em>happiness</em></h1>
+    <p>Handpicked mystery scoops from ₹249.</p>
+    <div class="btns"><button class="btn dark" type="button" data-a="custom">Build a scoop</button><a class="btn line" href="#hampers">Shop hampers</a></div>
   </div>
   <div class="stage">
     <svg class="sp" style="top:12%;left:6%;width:34px" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z"/></svg>
     <svg class="sp" style="top:30%;right:2%;width:22px;animation-delay:-2s" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z"/></svg>
     
-    <img class="cutout" src="images/hero.webp" alt="Scoopheaven lavender gift box with a bunny peeking from the corner" width="800" height="800">
+    <img class="hero-product" src="images/lavender-dreams.webp" alt="Open Scoopheaven lavender gift box with pink and lavender accessories" width="800" height="800">
   </div>
 </div>
 
-<div class="wrap rv"><div class="hl glass">
-  <div><i data-lucide="gift"></i>Curated with Love</div><div><i data-lucide="sparkles"></i>Aesthetic &amp; Cute</div><div><i data-lucide="package-check"></i>Thoughtfully Packed</div><div><i data-lucide="heart-handshake"></i>Made for Gifting</div>
-</div></div>
+<section class="wrap scoop-feature" aria-labelledby="scoop-feature-title">
+  <div class="scoop-feature-inner">
+    <div class="scoop-feature-copy">
+      <h2 id="scoop-feature-title">Peek inside a scoop</h2>
+      <p>Four things you might find. Choose a favourite and we’ll try to include it.</p>
+      <button class="btn dark" type="button" data-a="custom">Build your scoop</button>
+    </div>
+    <ul aria-label="Example scoop items">
+      <li><img src="images/scoop-items/scrunchie.webp" alt="" width="144" height="144" loading="lazy">Scrunchie</li>
+      <li><img src="images/scoop-items/paper-soap.webp" alt="" width="144" height="144" loading="lazy">Paper soap</li>
+      <li><img src="images/scoop-items/bracelet.webp" alt="" width="144" height="144" loading="lazy">Bracelet</li>
+      <li><img src="images/scoop-items/hair-clip.webp" alt="" width="144" height="144" loading="lazy">Hair clip</li>
+    </ul>
+  </div>
+</section>
 
 <section id="shop" class="wrap">
-  <h2 class="h2">Shop mystery scoops and gift hampers</h2>
-  <div class="collection-links">
-    <a href="/collections/mystery-scoops/" class="glass"><strong>Mystery Scoop boxes</strong><span>Compare four sizes and personalise your surprise.</span></a>
-    <a href="/collections/gift-hampers/" class="glass"><strong>Gift hampers under ₹500</strong><span>See all six colour-themed boxes and what’s pictured inside.</span></a>
+  <div class="collection-links shop-entry">
+    <a href="/collections/mystery-scoops/" class="glass"><div class="scoop-category-art" aria-hidden="true"><img class="cutout" src="images/box-lavender.webp" alt="" loading="lazy"><img class="cutout" src="images/box-pink.webp" alt="" loading="lazy"></div><strong>Mystery Scoops</strong><span>Compare four sizes.</span></a>
+    <a href="/collections/gift-hampers/" class="glass"><img src="images/matcha-bliss.webp" alt="" width="400" height="200" loading="lazy"><strong>Gift Hampers</strong><span>Shop six colour themes.</span></a>
   </div>
   <form class="shop-controls glass" id="shop-controls" role="search" aria-label="Find products">
-    <label>Search products<input type="search" name="q" placeholder="Try Pearl Edition or lavender"></label>
-    <label>Category<select name="category"><option value="">All products</option><option value="Mystery Scoop">Mystery Scoops</option><option value="Gift Hamper">Gift Hampers</option></select></label>
-    <label>Price<select name="price"><option value="">Any price</option><option value="299">₹299 and under</option><option value="399">₹399 and under</option><option value="799">₹799 and under</option></select></label>
-    <label>Sort within category<select name="sort"><option value="">Featured</option><option value="asc">Price: low to high</option><option value="desc">Price: high to low</option><option value="name">Name: A to Z</option></select></label>
-    <button class="btn line" type="reset">Clear filters</button>
+    <label class="shop-search"><i data-lucide="search" aria-hidden="true"></i><input type="search" name="q" aria-label="Search products" placeholder="Find a scoop or hamper"></label>
+    <div class="shop-heading"><h2 class="h2">Shop</h2><span>Discover our scoops and hampers</span></div>
+    <fieldset class="shop-tabs"><legend>Category</legend>
+      <label><input type="radio" name="category" value="" checked><span>All</span></label>
+      <label><input type="radio" name="category" value="Mystery Scoop"><span>Mystery Scoops</span></label>
+      <label><input type="radio" name="category" value="Gift Hamper"><span>Gift Hampers</span></label>
+    </fieldset>
+    <details class="shop-filter"><summary>Filter / Sort</summary><div>
+      <label>Price<select name="price"><option value="">Any price</option><option value="299">₹299 and under</option><option value="399">₹399 and under</option><option value="799">₹799 and under</option></select></label>
+      <label>Sort within category<select name="sort"><option value="">Featured</option><option value="asc">Price: low to high</option><option value="desc">Price: high to low</option><option value="name">Name: A to Z</option></select></label>
+      <button class="btn line" type="reset">Clear filters</button>
+    </div></details>
   </form>
   <p class="shop-results" id="shop-results" role="status"></p>
 </section>
@@ -90,15 +108,60 @@
 </div></section>
 
 <section id="hampers" class="rv"><div class="wrap">
-  <h2 class="h2">✦ Gift Hampers</h2><p class="sub">Colour-themed gift boxes with accessories and everyday essentials.</p>
+  <h2 class="h2">✦ Gift Hampers</h2><p class="sub">Colour-themed gift boxes with accessories and everyday essentials. <a class="preview-link" href="#box-preview">Explore the box in 3D</a></p>
   <div class="hamp" id="hamp"></div>
 </div></section>
+
+<section id="box-preview" class="wrap box-preview" aria-labelledby="box-title">
+  <div class="box-copy">
+    <h2 class="h2" id="box-title">A closer look</h2>
+    <p>Explore our fold-open hamper box and try the colours in 3D.</p>
+    <div class="box-colours" aria-label="Packaging colour">
+      <button type="button" data-box-colour="matcha" aria-pressed="true">Matcha</button>
+      <button type="button" data-box-colour="lavender" aria-pressed="false">Lavender</button>
+      <button type="button" data-box-colour="sunshine" aria-pressed="false">Sunshine</button>
+      <button type="button" data-box-colour="strawberry" aria-pressed="false">Strawberry</button>
+      <button type="button" data-box-colour="blueberry" aria-pressed="false">Blueberry</button>
+      <button type="button" data-box-colour="pearl" aria-pressed="false">Pearl</button>
+    </div>
+    <p class="box-caption">Packaging preview. See each hamper’s photos for its contents.</p>
+    <details class="box-angles"><summary>See the Matcha box from four angles</summary><img src="images/matcha-turnaround.webp" alt="Matcha Bliss packaging shown open from the front, side and above, and closed" width="1247" height="1261" loading="lazy"></details>
+    <a href="#hampers" class="btn line">Shop gift hampers</a>
+  </div>
+  <div class="box-viewer" data-colour="matcha">
+    <div class="box-orbit" aria-hidden="true">
+      <div class="box-model">
+        <div class="box-base"></div>
+        <div class="box-front"><i></i></div>
+        <div class="box-back"></div>
+        <div class="box-side box-left"></div>
+        <div class="box-side box-right"></div>
+        <div class="box-lid"><img src="images/logo.webp" alt="" width="68" height="68"></div>
+      </div>
+    </div>
+    <div class="box-controls" aria-label="Rotate packaging preview">
+      <button type="button" data-box-turn="-45" aria-label="Rotate left">←</button>
+      <span>Drag to rotate</span>
+      <button type="button" data-box-turn="45" aria-label="Rotate right">→</button>
+    </div>
+  </div>
+</section>
 
 <section class="rv" style="padding-top:10px"><div class="wrap">
   <div class="build glass">
     <img class="cutout" src="images/box-lavender.webp" alt="" loading="lazy">
-    <div><h2>Build Your Happiness ♡</h2><p>Pick your scoop size, favourite colour and the items you’d love to find.</p></div>
+    <div><h2>Build your mystery scoop</h2><p>Pick your scoop size, favourite colour and the items you’d love to find.</p></div>
     <button class="btn dark" data-a="custom">Start Customizing ↗</button>
+  </div>
+</div></section>
+
+<section id="how-it-works" class="rv"><div class="wrap">
+  <h2 class="h2">How mystery scoops work</h2>
+  <p class="sub">Choose a size and tell us what you like. We handpick the exact items for your surprise box.</p>
+  <div class="steps">
+    <div class="st"><i data-lucide="gift"></i>Choose a size</div><i class="ar" data-lucide="arrow-right"></i>
+    <div class="st"><i data-lucide="sliders-horizontal"></i>Pick your favourites</div><i class="ar" data-lucide="arrow-right"></i>
+    <div class="st"><i data-lucide="package-open"></i>Unbox a surprise</div>
   </div>
 </div></section>
 
@@ -112,15 +175,7 @@
   </details>
 </div></section>
 
-<section class="rv"><div class="wrap">
-  <h2 class="h2">✦ How Scoopheaven Works</h2><p class="sub">Four little steps to happiness</p>
-  <div class="steps">
-    <div class="st"><i data-lucide="gift"></i><small>01</small>Choose Your Scoop</div><i class="ar" data-lucide="arrow-right"></i>
-    <div class="st"><i data-lucide="sliders-horizontal"></i><small>02</small>Set Your Preferences</div><i class="ar" data-lucide="arrow-right"></i>
-    <div class="st"><i data-lucide="package-open"></i><small>03</small>We Curate Your Box</div><i class="ar" data-lucide="arrow-right"></i>
-    <div class="st"><i data-lucide="truck"></i><small>04</small>Get It Delivered</div>
-  </div>
-</div></section>
+
 
 <section id="gallery" class="rv"><div class="wrap">
   <h2 class="h2">Photo Gallery</h2><p class="sub">See what’s inside the gift boxes and open the photos in 4K.</p>
@@ -137,6 +192,13 @@
 </div></section>
 </main>
 
+<div class="mobile-shop-nav" role="navigation" aria-label="Mobile shopping">
+  <a href="#top"><i data-lucide="home" aria-hidden="true"></i>Home</a>
+  <a href="#shop"><i data-lucide="grid-2x2" aria-hidden="true"></i>Shop</a>
+  <button type="button" data-a="custom"><i data-lucide="sparkles" aria-hidden="true"></i>Build</button>
+  <button type="button" data-a="bag"><i data-lucide="shopping-bag" aria-hidden="true"></i>Bag<span id="mobile-bag-count" class="mobile-bag-count" hidden></span></button>
+</div>
+
 <footer id="contact"><div class="wrap fg">
   <div><div class="fl">Scoopheaven ♡</div><p style="margin-top:8px">Scoop · Gift · Surprise · Smile</p><p><em>A little scoop of happiness.</em></p></div>
   <div><h5>Shop</h5><ul><li><a href="/collections/mystery-scoops/">Mystery Scoops</a></li><li><a href="/collections/gift-hampers/">Gift Hampers</a></li><li><a href="#menu">Scoop Menu</a></li><li><a href="#" data-a="custom">Build Your Happiness</a></li></ul></div>
@@ -149,11 +211,12 @@
 
 
 <div id="shade"></div>
-<aside id="drawer" aria-label="Drawer" aria-hidden="true"><div class="dh"><span id="dt">Your Bag</span><button data-a="close" aria-label="Close"><i data-lucide="x"></i></button></div><div class="db" id="db"></div><div class="df" id="df"></div></aside>
+<aside id="drawer" aria-label="Drawer" aria-hidden="true"><div class="dh"><div><span id="dt">Your Bag</span><p id="bag-count-label"></p></div><button data-a="close" aria-label="Close"><i data-lucide="x"></i></button></div><div class="db" id="db"></div><div class="df" id="df"></div></aside>
 <dialog id="dlg" aria-label="Details"><button class="x" data-a="dclose" aria-label="Close"><i data-lucide="x"></i></button><div class="mb" id="dm"></div></dialog>
 <div class="toast glass" id="toast" role="status" aria-live="polite"></div>
 
 <script src="order-config.js"></script>
 <script src="store.js"></script>
+<script src="box-preview.js"></script>
 </body>
 </html>
